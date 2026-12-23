@@ -1,6 +1,7 @@
 package com.whalesea.ideatabmanager.toolwindow
 
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 class TabGroupColorPaletteTest {
@@ -27,6 +28,13 @@ class TabGroupColorPaletteTest {
     fun `rgb components round-trip through a custom color id`() {
         val id = TabGroupColorPalette.encodeHex(12, 34, 56)
         assertEquals(Triple(12, 34, 56), TabGroupColorPalette.rgbComponents(id))
+    }
+
+    @Test
+    fun `color for a module key is stable and drawn from the named palette`() {
+        val first = TabGroupColorPalette.colorIdForKey("module:app.csproj")
+        assertEquals(first, TabGroupColorPalette.colorIdForKey("module:app.csproj"))
+        assertContains(TabGroupColorPalette.colorIds().toList(), first)
     }
 
     @Test

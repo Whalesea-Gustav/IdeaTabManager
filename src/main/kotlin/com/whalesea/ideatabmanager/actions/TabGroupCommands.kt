@@ -16,6 +16,7 @@ import com.intellij.openapi.vfs.VirtualFile
 import com.whalesea.ideatabmanager.IdeaTabManagerBundle
 import com.whalesea.ideatabmanager.model.TabGroupRecord
 import com.whalesea.ideatabmanager.model.TabReference
+import com.whalesea.ideatabmanager.service.ModuleTabGroupingService
 import com.whalesea.ideatabmanager.service.ProjectSelectionCollector
 import com.whalesea.ideatabmanager.service.TabGroupProjectState
 import com.whalesea.ideatabmanager.service.TabGroupExternalTabService
@@ -35,6 +36,27 @@ object TabGroupCommands {
             project.service<TabGroupProjectState>().createGroup(name, TabGroupColorPalette.randomColorId())
             notify(project, IdeaTabManagerBundle.message("notification.group.created", name))
         }
+    }
+
+    fun autoGroupOpenTabsByModule(project: Project) {
+        project.service<ModuleTabGroupingService>().groupOpenTabsByModule { result ->
+            if (result.totalTabs == 0) {
+                notify(project, IdeaTabManagerBundle.message("notification.auto-group.no-open-tabs"), NotificationType.INFORMATION)
+            } else {
+                notify(
+                    project,
+                    IdeaTabManagerBundle.message("notification.auto-group.completed", result.totalTabs, result.created, result.updated),
+                )
+            }
+        }
+    }
+
+    fun setAutoGroupByModuleEnabled(project: Project, enabled: Boolean) {
+        project.service<ModuleTabGroupingService>().setAutoGroupingEnabled(enabled)
+        notify(
+            project,
+            IdeaTabManagerBundle.message(if (enabled) "notification.auto-group.enabled" else "notification.auto-group.disabled"),
+        )
     }
 
     fun createFromOpenTabs(project: Project) {

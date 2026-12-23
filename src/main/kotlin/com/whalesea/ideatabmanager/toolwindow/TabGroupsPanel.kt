@@ -10,6 +10,7 @@ import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.actionSystem.DefaultActionGroup
 import com.intellij.openapi.ide.CopyPasteManager
 import com.intellij.openapi.project.DumbAwareAction
+import com.intellij.openapi.project.DumbAwareToggleAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.popup.JBPopupFactory
 import com.intellij.openapi.vfs.VirtualFileManager
@@ -128,6 +129,23 @@ class TabGroupsPanel(private val project: Project) : JBPanel<TabGroupsPanel>(Bor
                 TabGroupIcons.saveSelectedTabs,
             ) {
                 override fun actionPerformed(event: AnActionEvent) = TabGroupCommands.selectOpenTabs(project)
+            })
+            add(object : DumbAwareAction(
+                IdeaTabManagerBundle.message("toolbar.auto-group-modules.text"),
+                IdeaTabManagerBundle.message("toolbar.auto-group-modules.description"),
+                AllIcons.Actions.GroupByModule,
+            ) {
+                override fun actionPerformed(event: AnActionEvent) = TabGroupCommands.autoGroupOpenTabsByModule(project)
+            })
+            add(object : DumbAwareToggleAction(
+                IdeaTabManagerBundle.message("toolbar.auto-group-modules-toggle.text"),
+                IdeaTabManagerBundle.message("toolbar.auto-group-modules-toggle.description"),
+                AllIcons.Actions.GroupByModuleGroup,
+            ) {
+                override fun isSelected(event: AnActionEvent): Boolean = state.isAutoGroupByModuleEnabled()
+
+                override fun setSelected(event: AnActionEvent, selected: Boolean) =
+                    TabGroupCommands.setAutoGroupByModuleEnabled(project, selected)
             })
         },
         true,

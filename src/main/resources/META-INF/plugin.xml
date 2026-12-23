@@ -6,6 +6,7 @@
   <description><![CDATA[
     <p>Save open editor files as named, colored, persistent work groups and restore a coding context when you return to it.</p>
     <p>Manage groups from a compact Tool Window, batch-add selected files or folders from Project View, the navigation bar, or Rider Solution Explorer, and optionally open a matching TortoiseSVN or TortoiseGit commit dialog for a group.</p>
+    <p>Automatically group currently open editor tabs by project module on demand, or enable live module auto-sync as tabs open and close.</p>
   ]]></description>
 
   <change-notes><![CDATA[
@@ -111,6 +112,7 @@
 
   <extensions defaultExtensionNs="com.intellij">
     <projectService serviceImplementation="com.whalesea.ideatabmanager.service.TabGroupProjectState"/>
+    <projectService serviceImplementation="com.whalesea.ideatabmanager.service.ModuleTabGroupingService"/>
     <notificationGroup id="Tab Groups" displayType="BALLOON"/>
     <toolWindow id="Tab Groups"
                 anchor="left"
@@ -144,6 +146,14 @@
     </group>
     <action id="IdeaTabManager.ShowTabGroups"
             class="com.whalesea.ideatabmanager.actions.ShowTabGroupsAction">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </action>
+    <action id="IdeaTabManager.AutoGroupByModule"
+            class="com.whalesea.ideatabmanager.actions.AutoGroupByModuleAction">
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </action>
+    <action id="IdeaTabManager.ToggleAutoGroupByModule"
+            class="com.whalesea.ideatabmanager.actions.ToggleAutoGroupByModuleAction">
       <add-to-group group-id="ToolsMenu" anchor="last"/>
     </action>
   </actions>

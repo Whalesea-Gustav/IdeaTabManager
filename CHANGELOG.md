@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [Unreleased]
+
+### Added
+
+- Auto-Group Open Tabs by Module: classifies currently open editor tabs by their IntelliJ/Rider module and creates or refreshes one Tab Group per module, with a deterministic color and an "Other Files" bucket for unassigned files.
+- Optional Auto-Sync Groups with Modules mode: keeps module groups updated as tabs open or close; the setting is persisted in `workspace.xml` and never modifies user-owned groups.
+- Both features are available from the Tab Groups Tool Window toolbar and the Tools menu, with English and Simplified Chinese labels.
+
 ## [0.3.3] - 2026-09-08
 
 ### Added

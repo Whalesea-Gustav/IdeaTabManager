@@ -12,6 +12,8 @@ data class TabGroupRecord(
     var createdAtEpochMs: Long = 0,
     var updatedAtEpochMs: Long = 0,
     var lastUsedAtEpochMs: Long = 0,
+    /** Stable module key when this group is managed by automatic module-based grouping; null for user-owned groups. */
+    var autoModuleKey: String? = null,
 ) {
     companion object {
         const val DEFAULT_COLOR_ID = "blue"

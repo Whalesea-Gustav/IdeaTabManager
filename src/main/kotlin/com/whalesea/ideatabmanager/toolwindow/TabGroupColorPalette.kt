@@ -39,6 +39,9 @@ object TabGroupColorPalette {
 
     fun randomColorId(): String = colors.random(Random.Default).id
 
+    /** Stable color for a generated group so repeated module grouping keeps the same visual identity. */
+    fun colorIdForKey(key: String): String = colors[key.hashCode().and(Int.MAX_VALUE) % colors.size].id
+
     fun encodeHex(red: Int, green: Int, blue: Int): String =
         "#%02X%02X%02X".format(red.coerceIn(0, 255), green.coerceIn(0, 255), blue.coerceIn(0, 255))
 

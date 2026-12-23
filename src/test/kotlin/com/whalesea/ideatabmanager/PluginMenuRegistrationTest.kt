@@ -26,6 +26,15 @@ class PluginMenuRegistrationTest {
     }
 
     @Test
+    fun `module auto-grouping service and actions are registered`() {
+        val pluginXml = read("src/main/resources/META-INF/plugin.xml")
+
+        assertContains(pluginXml, """serviceImplementation="com.whalesea.ideatabmanager.service.ModuleTabGroupingService"""")
+        assertContains(pluginXml, """class="com.whalesea.ideatabmanager.actions.AutoGroupByModuleAction"""")
+        assertContains(pluginXml, """class="com.whalesea.ideatabmanager.actions.ToggleAutoGroupByModuleAction"""")
+    }
+
+    @Test
     fun `project tree menu icon is 16px so it lines up with other popup actions`() {
         val svg = read("src/main/resources/icons/tabGroupsAction.svg")
         assertContains(svg, """width="16"""")

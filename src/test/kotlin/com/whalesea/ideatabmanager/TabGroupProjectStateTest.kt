@@ -5,6 +5,7 @@ import com.intellij.util.messages.MessageBus
 import com.whalesea.ideatabmanager.model.TabGroupState
 import com.whalesea.ideatabmanager.model.TabGroupRecord
 import com.whalesea.ideatabmanager.model.TabReference
+import com.whalesea.ideatabmanager.service.ModuleTabBucket
 import com.whalesea.ideatabmanager.service.TabGroupChangeListener
 import com.whalesea.ideatabmanager.service.TabGroupProjectState
 import kotlin.test.Test
@@ -168,6 +169,88 @@ class TabGroupProjectStateTest {
         assertEquals(true, state.moveGroupBefore(third.id, null))
         assertEquals(listOf(first.id, second.id, third.id), state.groups().map { it.id })
         assertEquals(false, state.moveGroupBefore("missing", null))
+    }
+
+    @Test
+    fun `applying auto groups creates one managed group per module bucket with a stable color`() {
+        val state = newState()
+        val app = reference("file:///project/app/Main.kt")
+        val core = reference("file:///project/core/Api.kt")
+
+        val result = state.applyAutoGroups(
+            listOf(
+                ModuleTabBucket("app.iml", "app", listOf(app), app.fileUrl),
+                ModuleTabBucket("core.iml", "core", listOf(core), core.fileUrl),
+            ),
+        )
+
+        assertEquals(2, result.created)
+        assertEquals(2, result.totalTabs)
+        val groups = state.groups()
+        assertEquals(listOf("app", "core"), groups.map { it.name })
+        assertEquals(listOf("app.iml", "core.iml"), groups.map { it.autoModuleKey })
+        assertEquals(listOf(app.fileUrl), groups[0].tabs.map { it.fileUrl })
+        assertEquals(app.fileUrl, groups[0].activeFileUrl)
+        assertEquals(
+            com.whalesea.ideatabmanager.toolwindow.TabGroupColorPalette.colorIdForKey("app.iml"),
+            groups[0].colorId,
+        )
+    }
+
+    @Test
+    fun `reapplying auto groups preserves group identity and metadata while updating tabs`() {
+        val state = newState()
+        val first = reference("file:///project/app/Main.kt")
+        val second = reference("file:///project/app/ViewModel.kt")
+        state.applyAutoGroups(listOf(ModuleTabBucket("app.iml", "app", listOf(first), first.fileUrl)))
+        val createdId = state.groups().single().id
+        state.renameGroup(createdId, "Application")
+        state.updateGroupComment(createdId, "Startup code")
+        state.setGroupCollapsed(createdId, true)
+        state.changeGroupColor(createdId, "#123456")
+
+        val result = state.applyAutoGroups(
+            listOf(ModuleTabBucket("app.iml", "app", listOf(first, second), second.fileUrl)),
+        )
+
+        assertEquals(0, result.created)
+        assertEquals(1, result.updated)
+        val group = state.groups().single()
+        assertEquals(createdId, group.id)
+        assertEquals("Application", group.name)
+        assertEquals("Startup code", group.comment)
+        assertEquals(true, group.isCollapsed)
+        assertEquals("#123456", group.colorId)
+        assertEquals(listOf(first.fileUrl, second.fileUrl), group.tabs.map { it.fileUrl })
+        assertEquals(second.fileUrl, group.activeFileUrl)
+    }
+
+    @Test
+    fun `stale auto groups are removed while user-owned groups are untouched`() {
+        val state = newState()
+        val manual = state.createGroup("Manual", "red", listOf(reference("file:///project/a.kt")), null)
+        state.applyAutoGroups(
+            listOf(
+                ModuleTabBucket("app.iml", "app", listOf(reference("file:///project/app/A.kt")), null),
+                ModuleTabBucket("core.iml", "core", listOf(reference("file:///project/core/B.kt")), null),
+            ),
+        )
+
+        state.applyAutoGroups(
+            listOf(ModuleTabBucket("app.iml", "app", listOf(reference("file:///project/app/A.kt")), null)),
+        )
+
+        assertEquals(listOf("Manual", "app"), state.groups().map { it.name })
+        assertEquals(listOf(manual.id), state.groups().filter { it.autoModuleKey == null }.map { it.id })
+    }
+
+    @Test
+    fun `auto grouping toggle is persisted with the project state`() {
+        val state = newState()
+        state.setAutoGroupByModuleEnabled(true)
+
+        assertEquals(true, state.isAutoGroupByModuleEnabled())
+        assertEquals(true, state.state.autoGroupByModule)
     }
 
     @Test
